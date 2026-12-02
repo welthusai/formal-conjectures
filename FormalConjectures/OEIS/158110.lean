@@ -55,11 +55,41 @@ theorem a_0 : a 0 = 1 := by
 
 @[category test, AMS 5 11]
 theorem a_1 : a 1 = 2 := by
-  sorry
+  have hc : constantCoeff (logSeries 2 3) = 0 := by
+    rw [← coeff_zero_eq_constantCoeff_apply]; simp [logSeries]
+  have hs := HasSubst.of_constantCoeff_zero' hc
+  obtain ⟨M, hM⟩ := (PowerSeries.X_dvd_iff).mpr hc
+  unfold a
+  rw [coeff_subst' hs, finsum_eq_single _ 1]
+  · simp [logSeries, coeff_exp]
+  · intro d hd
+    rcases Nat.lt_or_ge d 2 with h | h
+    · interval_cases d <;> simp_all
+    · simp only [hM, mul_pow, coeff_X_pow_mul']
+      rw [if_neg (by omega), smul_zero]
 
 @[category test, AMS 5 11]
 theorem a_2 : a 2 = 130 := by
-  sorry
+  have hc : constantCoeff (logSeries 2 3) = 0 := by
+    rw [← coeff_zero_eq_constantCoeff_apply]; simp [logSeries]
+  have hL : HasSubst (logSeries 2 3) := HasSubst.of_constantCoeff_zero' hc
+  have hX : X ∣ logSeries 2 3 := X_dvd_iff.mpr hc
+  have hz : ∀ d, 3 ≤ d → coeff 2 (logSeries 2 3 ^ d) = 0 := fun d hd =>
+    X_pow_dvd_iff.mp (pow_dvd_pow_of_dvd hX d) 2 (by omega)
+  have h1 : coeff 2 (logSeries 2 3) = 128 := by simp [logSeries]; norm_num
+  have h2 : coeff 2 (logSeries 2 3 ^ 2) = 4 := by
+    rw [pow_two, coeff_mul]
+    simp [Finset.Nat.sum_antidiagonal_succ, logSeries]
+    norm_num
+  unfold a
+  rw [coeff_subst' hL, finsum_eq_sum_of_support_subset _ (s := Finset.range 3)]
+  · simp [Finset.sum_range_succ, h1, h2, coeff_exp, Nat.factorial]
+    norm_num
+  · intro d hd
+    rw [Function.mem_support] at hd
+    rw [Finset.coe_range, Set.mem_Iio]
+    by_contra h
+    exact hd (by simp [hz d (by omega)])
 
 /--
 "Conjecture: given q and m are nonnegative integers, then exp( Sum_{n>=1} q^(n^m)*x^n/n ) is a
