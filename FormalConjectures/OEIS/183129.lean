@@ -54,15 +54,92 @@ theorem a_0 : a 0 = 1 := by
 
 @[category test, AMS 11]
 theorem a_1 : a 1 = 1 := by
-  sorry
+  unfold a hannaExp
+  set L := hannaLog (fun n k => ((n + k - 1).choose k : ℤ) ^ (k ^ 2 + k)) with hL
+  have h0 : coeff 0 L = 0 := by simp [hL, hannaLog, coeff_mk]
+  have h1 : coeff 1 L = 1 := by simp [hL, hannaLog, coeff_mk]
+  have hc : constantCoeff L = 0 := by rw [← coeff_zero_eq_constantCoeff_apply, h0]
+  have hs : HasSubst L := HasSubst.of_constantCoeff_zero hc
+  have hsupp : (Function.support fun d => coeff d (exp ℚ) • coeff 1 (L ^ d)) ⊆ ↑(Finset.range 2) := by
+    intro d hd; simp only [Finset.coe_range, Set.mem_Iio]; by_contra hlt; push Not at hlt; apply hd
+    obtain ⟨q, hq⟩ := pow_dvd_pow_of_dvd (X_dvd_iff.mpr hc) d
+    simp only; rw [hq, coeff_X_pow_mul', if_neg (by omega), smul_zero]
+  rw [coeff_subst' hs, finsum_eq_sum_of_support_subset _ hsupp]
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, coeff_exp, pow_zero, pow_one, coeff_one, smul_eq_mul, h1]
+  norm_num [Nat.factorial]
 
 @[category test, AMS 11]
 theorem a_2 : a 2 = 2 := by
-  sorry
+  unfold a hannaExp
+  set L := hannaLog (fun n k => ((n + k - 1).choose k : ℤ) ^ (k ^ 2 + k)) with hL
+  have h0 : coeff 0 L = 0 := by simp [hL, hannaLog, coeff_mk]
+  have h1 : coeff 1 L = 1 := by simp [hL, hannaLog, coeff_mk]
+  have h2 : coeff 2 L = 3 / 2 := by
+    simp only [hL, hannaLog, coeff_mk]
+    rw [show Finset.Icc 1 2 = {1, 2} by decide]
+    simp [Finset.sum_insert, Finset.sum_singleton]
+    norm_num [Nat.choose]
+  have hc : constantCoeff L = 0 := by rw [← coeff_zero_eq_constantCoeff_apply, h0]
+  have hs : HasSubst L := HasSubst.of_constantCoeff_zero hc
+  have hsupp : (Function.support fun d => coeff d (exp ℚ) • coeff 2 (L ^ d)) ⊆ ↑(Finset.range 3) := by
+    intro d hd; simp only [Finset.coe_range, Set.mem_Iio]; by_contra hlt; push Not at hlt; apply hd
+    obtain ⟨q, hq⟩ := pow_dvd_pow_of_dvd (X_dvd_iff.mpr hc) d
+    simp only; rw [hq, coeff_X_pow_mul', if_neg (by omega), smul_zero]
+  have hp_2_2 : coeff 2 (L ^ 2) = 1 := by
+    obtain ⟨M, hM⟩ := X_dvd_iff.mpr hc
+    have hM0 : constantCoeff M = 1 := by
+      rw [← coeff_zero_eq_constantCoeff_apply]; have := h1; rw [hM, coeff_succ_X_mul] at this; exact this
+    rw [hM, mul_pow, coeff_X_pow_mul', if_pos le_rfl, Nat.sub_self, coeff_zero_eq_constantCoeff_apply, map_pow, hM0]
+    norm_num
+  rw [coeff_subst' hs, finsum_eq_sum_of_support_subset _ hsupp]
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, coeff_exp, pow_zero, pow_one, coeff_one, smul_eq_mul, h2, hp_2_2]
+  norm_num [Nat.factorial]
 
 @[category test, AMS 11]
 theorem a_3 : a 3 = 5 := by
-  sorry
+  unfold a hannaExp
+  set L := hannaLog (fun n k => ((n + k - 1).choose k : ℤ) ^ (k ^ 2 + k)) with hL
+  have h0 : coeff 0 L = 0 := by simp [hL, hannaLog, coeff_mk]
+  have h1 : coeff 1 L = 1 := by simp [hL, hannaLog, coeff_mk]
+  have h2 : coeff 2 L = 3 / 2 := by
+    simp only [hL, hannaLog, coeff_mk]
+    rw [show Finset.Icc 1 2 = {1, 2} by decide]
+    simp [Finset.sum_insert, Finset.sum_singleton]
+    norm_num [Nat.choose]
+  have h3 : coeff 3 L = 10 / 3 := by
+    simp only [hL, hannaLog, coeff_mk]
+    rw [show Finset.Icc 1 3 = {1, 2, 3} by decide]
+    simp [Finset.sum_insert, Finset.sum_singleton]
+    norm_num [Nat.choose]
+  have hc : constantCoeff L = 0 := by rw [← coeff_zero_eq_constantCoeff_apply, h0]
+  have hs : HasSubst L := HasSubst.of_constantCoeff_zero hc
+  have hsupp : (Function.support fun d => coeff d (exp ℚ) • coeff 3 (L ^ d)) ⊆ ↑(Finset.range 4) := by
+    intro d hd; simp only [Finset.coe_range, Set.mem_Iio]; by_contra hlt; push Not at hlt; apply hd
+    obtain ⟨q, hq⟩ := pow_dvd_pow_of_dvd (X_dvd_iff.mpr hc) d
+    simp only; rw [hq, coeff_X_pow_mul', if_neg (by omega), smul_zero]
+  have hp_2_0 : coeff 0 (L ^ 2) = 0 := by
+    obtain ⟨q, hq⟩ := pow_dvd_pow_of_dvd (X_dvd_iff.mpr hc) 2
+    rw [hq, coeff_X_pow_mul', if_neg (by omega)]
+  have hp_2_1 : coeff 1 (L ^ 2) = 0 := by
+    obtain ⟨q, hq⟩ := pow_dvd_pow_of_dvd (X_dvd_iff.mpr hc) 2
+    rw [hq, coeff_X_pow_mul', if_neg (by omega)]
+  have hp_2_2 : coeff 2 (L ^ 2) = 1 := by
+    rw [pow_succ, coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, pow_one, h0, h1]
+    norm_num
+  have hp_2_3 : coeff 3 (L ^ 2) = 3 := by
+    rw [pow_succ, coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, pow_one, h0, h1, h2]
+    norm_num
+  have hp_3_3 : coeff 3 (L ^ 3) = 1 := by
+    obtain ⟨M, hM⟩ := X_dvd_iff.mpr hc
+    have hM0 : constantCoeff M = 1 := by
+      rw [← coeff_zero_eq_constantCoeff_apply]; have := h1; rw [hM, coeff_succ_X_mul] at this; exact this
+    rw [hM, mul_pow, coeff_X_pow_mul', if_pos le_rfl, Nat.sub_self, coeff_zero_eq_constantCoeff_apply, map_pow, hM0]
+    norm_num
+  rw [coeff_subst' hs, finsum_eq_sum_of_support_subset _ hsupp]
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, coeff_exp, pow_zero, pow_one, coeff_one, smul_eq_mul, h3, hp_2_3, hp_3_3]
+  norm_num [Nat.factorial]
 
 @[category test, AMS 11]
 theorem a_4 : a 4 = 374 := by
